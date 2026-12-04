@@ -3,8 +3,16 @@
 [Open Civic Revision](https://coolcode.ca/civicrevision/) — a dated, accumulating watch of Wikipedia edits about Canadian institutions and public policy.
 
 <!-- coolcode:guide -->
-Choose a topic, revision month or citation/reversion filter, then expand a revision to compare removed and added text. Original Wikipedia diff links retain the full context. Subscribe to all edits or one topic using the RSS links, including in Feed Harbour. The starter watchlist includes Canadian institutions, privacy/copyright/access-to-information policy, economic services, BC, Nova Scotia and Halifax. Revision date means when Wikipedia changed; first captured and source checked mean when this collector observed it. A changed citation can appear as one removal and one addition. Reversion signals are not judgments about intent, accuracy or vandalism.
+Pick a week to see which Canadian Wikipedia articles changed. Select an article to see its edits across the timeline. Gold counts edits that changed citations. Try Halifax Regional Council or Canada Post, open a change and follow the original Wikipedia comparison. Copy a view link to share the selection, including any search words. Topic RSS feeds remain available.
 <!-- /coolcode:guide -->
+
+## Read the charts
+
+The opening period covers 84 UTC dates ending on the source check date. Twelve consecutive seven-day bars use Wikipedia revision dates. Each bar starts at zero and includes every matching saved edit in its interval. Gold counts revisions with at least one detected citation addition or removal, counting rewrites only once. The rest includes edits where a comparison was unavailable. Hover or use the accessible button label for the counts and exact interval. The final interval can be partial. Zero means no matching saved records. It cannot establish that nobody edited the page. Earlier records favour the last few changes per watched article before monitoring began.
+
+Pick a date bar to narrow the article ranking, or an article to narrow the timeline. Each chart keeps the other choices available, with its own scale up to the largest displayed count. The edit list uses both selections. Select again to clear a choice. Read the latest matching edit or jump straight to the latest matching citation change. Each edit links to Wikipedia. The month selector also offers individual archives and a bounded recent sample with adaptive intervals. If the default period extends beyond the latest sample the browser loads and verifies the affected monthly files. A failed archive load leaves the charts unavailable until a successful selection.
+
+The share link contains public filter choices and any entered search as a URL fragment. Anyone with the link can read that search. Shared 12-week views pin the end date. The latest saved sample moves as new captures arrive. For a stable example use a revision’s original Wikipedia link or choose an archive month. No extra external chart service or scheduled job is used.
 
 ## Collection and retention
 

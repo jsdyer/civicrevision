@@ -1,13 +1,19 @@
 {
   "id": "civicrevision",
   "title": "Civic Revision",
-  "description": "Follow Wikipedia changes to Canadian institutions and public policy, with readable revision comparisons, citation changes and topic RSS feeds.",
+  "description": "See when Canadian Wikipedia articles changed. Pick a week or article, compare the text and trace citation changes to their sources.",
   "category": "explorers",
   "tags": [
     "Wikipedia",
     "Canada",
     "revisions",
-    "RSS"
+    "RSS",
+    "edit history",
+    "citations",
+    "Halifax Regional Council",
+    "Canada Post",
+    "Bank of Canada",
+    "Supreme Court of Canada"
   ],
   "icon": "landmark",
   "url": "/civicrevision/",
@@ -16,7 +22,7 @@
   "access": "browser",
   "data_info": {
     "mode": "snapshot",
-    "detail": "Scheduled Wikimedia revision captures with original revision links, citation changes and topic feeds.",
+    "detail": "Saved Wikipedia revisions for selected Canadian articles. Charts count captured edits by revision date in UTC. Earlier records and busy periods can have gaps.",
     "cadence": "Every six hours"
   }
 }
