@@ -55,9 +55,18 @@ def main():
                 # Monthly archives remain searchable when the recent sample rolls forward.
                 page.locator("#search").fill("")
                 page.locator(".revision").first.wait_for()
+                assert page.locator("#lead-title").inner_text() == page.locator(".revision h2").first.inner_text()
+                page.locator("#lead-open").click()
+                assert page.locator(".reader button").first.is_disabled()
+                if page.locator(".revision").count() > 1:
+                    page.locator(".reader").first.get_by_text("Older →").click()
+                    assert page.locator(".revision details").nth(1).get_attribute("open") is not None
+                    page.locator(".reader").nth(1).get_by_text("← Newer").click()
+                page.locator(".revision summary").first.click()
                 page.locator(".revision summary").first.click()
                 assert page.locator(".revision details").first.get_attribute("open") is not None
                 page.locator("#search").fill("<img src=x onerror=alert(1)>")
+                assert not page.locator("#lead").is_visible()
                 assert "No captured revisions" in page.locator("#results").inner_text()
                 assert page.locator("img").count() == 0
                 page.locator("#search").fill("")

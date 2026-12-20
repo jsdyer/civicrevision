@@ -3,7 +3,40 @@ const $=id=>document.getElementById(id);let snapshot,records=[],shown=40,sequenc
 const el=(tag,text,cls)=>{const n=document.createElement(tag);n.textContent=text;if(cls)n.className=cls;return n;};
 function link(text,url){const n=el('a',text);const safe=safeHttps(url);if(safe){n.href=safe;n.rel='noreferrer';}return n;}
 function citation(c,verb){const row=el('li','','citation');row.append(el('p',c.text));for(const u of c.urls){const safe=safeHttps(u);if(safe)row.append(link('Open cited source',safe),document.createTextNode(' '));}return row;}
-function cardFor(r){const card=el('article','','revision');card.id='rev-'+r.revision_id;card.append(el('p',new Date(r.timestamp).toLocaleString('en-CA',{timeZone:'UTC'})+' UTC'+' · '+r.language.toUpperCase()+' Wikipedia','meta'),el('h2',r.title),el('p',r.comment));const badges=el('div','');badges.append(el('span',readableDelta(r.bytes_delta),'badge'),el('span',`${r.citations_added.length} citation${r.citations_added.length===1?'':'s'} added · ${r.citations_removed.length} removed`,'badge'));if(r.reversion)badges.append(el('span',r.reversion,'badge'));card.append(badges);const links=el('p','');links.append(link('Original Wikipedia diff',r.source_url),document.createTextNode(' · '),link('This revision',r.revision_url));card.append(links);const details=el('details','');details.append(el('summary','Read changes and citations'));if(!r.comparison_available)details.append(el('p',r.comparison_note));for(const d of r.changes){const block=el('div','','diff');const before=el('div','','removed'),after=el('div','','added');before.append(el('strong','Removed / before'),el('p',d.before||'(none)'));after.append(el('strong','Added / after'),el('p',d.after||'(none)'));block.append(before,after);details.append(block);if(d.truncated)details.append(el('p','Long change shortened; the original Wikipedia diff has the full text.','small'));}if(r.changes_truncated)details.append(el('p','Showing the first 30 changed blocks. See the original diff for all changes.','small'));if(!r.changes.length&&r.comparison_available)details.append(el('p','No textual difference found between these revisions.'));for(const [name,items]of [['Added citations',r.citations_added],['Removed citations',r.citations_removed]])if(items.length){details.append(el('h3',name));const list=el('ul','');for(const c of items)list.append(citation(c,name));details.append(list);}details.append(el('p','Text is simplified from wikitext. Citation edits can appear as one removal and one addition; tags and matching earlier content are signals, not judgments.','small'));card.append(details,el('p','First captured '+new Date(r.first_observed_at).toLocaleString()+' · Wikipedia contributors, CC BY-SA','small'));return card;}
+function readerControls(index) {
+  const nav = el('nav', '', 'reader');
+  nav.setAttribute('aria-label', 'Browse matching edits');
+  const position = el('span', (index + 1) + ' of ' + latest.length);
+  const step = (label, to) => {
+    const button = el('button', label, 'secondary');
+    button.type = 'button';
+    button.disabled = !latest[to];
+    button.onclick = () => read(latest[to]);
+    return button;
+  };
+  const back = el('a', 'Back to chart');
+  back.href = '#chart';
+  nav.append(step('← Newer', index - 1), position, step('Older →', index + 1), back);
+  return nav;
+}
+
+function updateLead(row) {
+  $('lead').hidden = !row;
+  if (!row) return;
+  $('lead-title').textContent = row.title;
+  $('lead-meta').textContent = row.timestamp.slice(0, 16).replace('T', ' ') + ' UTC';
+  const marks = el('span', '', 'marks');
+  if (row.comparison_available) {
+    marks.append(el('span', '+ ' + plural(row.citations_added.length, 'citation'), 'plus'),
+      el('span', '− ' + plural(row.citations_removed.length, 'citation'), 'minus'));
+  } else {
+    marks.append(el('span', 'Comparison unavailable'));
+  }
+  $('lead-meta').append(marks);
+  $('lead-open').onclick = () => read(row);
+}
+
+function cardFor(r,index){const card=el('article','','revision');card.id='rev-'+r.revision_id;card.append(el('p',new Date(r.timestamp).toLocaleString('en-CA',{timeZone:'UTC'})+' UTC'+' · '+r.language.toUpperCase()+' Wikipedia','meta'),el('h2',r.title),el('p',r.comment));const badges=el('div','');badges.append(el('span',readableDelta(r.bytes_delta),'badge'),el('span',`${r.citations_added.length} citation${r.citations_added.length===1?'':'s'} added · ${r.citations_removed.length} removed`,'badge'));if(r.reversion)badges.append(el('span',r.reversion,'badge'));card.append(badges);const links=el('p','');links.append(link('Original Wikipedia diff',r.source_url),document.createTextNode(' · '),link('This revision',r.revision_url));card.append(links);const details=el('details','');details.append(el('summary','Read changes and citations'));if(!r.comparison_available)details.append(el('p',r.comparison_note));for(const d of r.changes){const block=el('div','','diff');const before=el('div','','removed'),after=el('div','','added');before.append(el('strong','Removed / before'),el('p',d.before||'(none)'));after.append(el('strong','Added / after'),el('p',d.after||'(none)'));block.append(before,after);details.append(block);if(d.truncated)details.append(el('p','Long change shortened; the original Wikipedia diff has the full text.','small'));}if(r.changes_truncated)details.append(el('p','Showing the first 30 changed blocks. See the original diff for all changes.','small'));if(!r.changes.length&&r.comparison_available)details.append(el('p','No textual difference found between these revisions.'));for(const [name,items]of [['Added citations',r.citations_added],['Removed citations',r.citations_removed]])if(items.length){details.append(el('h3',name));const list=el('ul','');for(const c of items)list.append(citation(c,name));details.append(list);}details.append(el('p','Text is simplified from wikitext. Citation edits can appear as one removal and one addition; tags and matching earlier content are signals, not judgments.','small'));card.append(readerControls(index),details,el('p','First captured '+new Date(r.first_observed_at).toLocaleString()+' · Wikipedia contributors, CC BY-SA','small'));return card;}
 let end='',article='',start='',expanded=false,loaded=false,latest=[];
 const short=d=>'Jan Feb Mar Apr May Jun Jul Aug Sep Oct Nov Dec'.split(' ')[Number(d.slice(5,7))-1]+'\n'+Number(d.slice(-2));
 const range=b=>b.start===b.end?b.start:b.start+' to '+b.end;
@@ -44,7 +77,7 @@ function updateLinks(){
   $('share').hidden=false;
 }
 function appendCards(from){
-  for(const row of latest.slice(from,shown))$('results').append(cardFor(row));
+  for (let i=from; i<Math.min(shown,latest.length); i++) $('results').append(cardFor(latest[i],i));
   $('more').hidden=shown>=latest.length;
 }
 function read(row){
@@ -63,6 +96,7 @@ function render(){
   if(!bins.some(b=>b.start===start))start='';
   const {series,ranking,result,count,citations,unknown}=activity(filtered,bins,article,start);
   latest=result;
+  updateLead(result[0]);
   const chosen=series.find(b=>b.start===start);
   $('chart').hidden=false;
   $('jump').hidden=!count;
@@ -104,7 +138,7 @@ async function archive(entry){
 async function loadMonth(){
   const token=++sequence,month=$('month').value;
   loaded=false;shown=40;
-  for(const id of ['chart','more','read','source-edit','share'])$(id).hidden=true;
+  for(const id of ['chart','more','read','source-edit','share','lead'])$(id).hidden=true;
   $('results').replaceChildren();$('count').textContent='Loading selected edits…';
   try{
     let rows=snapshot.records;

@@ -48,3 +48,11 @@ Wikipedia contributors own the article/summary content, licensed [CC BY-SA 4.0](
 - Guard: `.github/workflows/schedule-guard.yml`, allowlists collector and itself.
 - Healthchecks: optional GitHub Actions secret `HEALTHCHECKS_URL`; start/fail/success signals surround collection and checks. No secret is needed to build or collect.
 - All browser assets remain project-relative; deploy only generated `dist/` via Pages. Hub catalogue record is `tool.json`.
+
+## Reading successive edits
+
+The lead story opens the most recent saved edit matching the current selection.
+The plus and minus marks count citation bodies added and removed in that edit
+when a comparison exists. A revised citation can contribute to both counts.
+Use Older and Newer to open adjacent comparisons in the filtered list, including
+beyond the first 40 results. Back to chart returns to the same filters.
